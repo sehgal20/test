@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Gully Cricket | Sahil’s practice week
 17–23 December 2026 · https://github.com/sehgal20/gully-cricket
 
@@ -57,3 +58,6 @@ My spoken answer in two sentences —
 Next recall task —
 
 For coaching in a new chat, ask for one Gully Cricket exercise at a time, hints before full solutions, a review of correctness, readability, tests and explanation, then one interview follow-up. Include this file and your latest attempt.
+=======
+# test
+>>>>>>> origin/main
