@@ -1,6 +1,6 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const { totalRuns } = require('./over');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { totalRuns } from './over.js';
 for (const [label, input, expected] of [
   ['mixed over',[1,0,4,2,6,1],14],
   ['six dots',[0,0,0,0,0,0],0],
