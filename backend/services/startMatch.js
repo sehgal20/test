@@ -1,9 +1,12 @@
 import { generateBall } from "../utils/generateBall.js";
 import { calculateScore } from "./calculateScore.js";
 
-export function startMatch(matchName) {
+export function startMatch(matchName,id) {
+
+    id++;
 
     const score = {
+        id : id,
         team: matchName,
         runs: 0,
         wickets: 0,
