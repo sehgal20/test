@@ -1,9 +1,7 @@
 import { generateBall } from "../utils/generateBall.js";
 import { calculateScore } from "./calculateScore.js";
 
-export function startMatch(matchName,id) {
-
-    id++;
+export function createMatch(matchName,id) {
 
     const score = {
         id : id,
@@ -22,15 +20,5 @@ export function startMatch(matchName,id) {
     //     }
     // }, 1000);
 
-
-
-    for (let i = 0; i < 6; i++) {
-        calculateScore(score, generateBall());
-        // console.log(i);
-    }
-
     return score;
-
-
-
 }
