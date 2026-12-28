@@ -15,18 +15,17 @@ function create(name) {
 }
 
 function score(id) {
-    if (matches.some(obj => obj.id === id))
-        return matches.find(obj => obj.id === id);
-    else return false;
+    return matches.find(obj => obj.id === id);
 }
 
-function update(id) {
+function update(id, update) {
     let exist = matches.find(obj => obj.id === id);
-    if (exist && exist.ball<6) {
-        exist.ball++;
-        if(req.body.update === 'W')
-            exist.wicket++;
-        else exist.runs += req.body.update;
+    if (exist && exist.balls < 6) {
+        exist = calculateScore(exist, update);
+        // exist.balls++;
+        // if(req.body.update === 'W')
+        //     exist.wickets++;
+        // else exist.runs += update;
     }
     return exist;
 }
@@ -58,9 +57,9 @@ app.get("/api/score/:id", (req, res) => {
 })
 
 app.get("/api/matches", (req, res) => {
-   res.status(201).json({
-    matches : matches
-   })
+    res.status(201).json({
+        matches: matches
+    })
 })
 
 
@@ -70,9 +69,9 @@ app.post("/api/update/:id", (req, res) => {
             message: "Empty Request"
         })
     else {
-        let exist = update(req.params.id)
+        let exist = update(req.params.id, req.body.update)
         res.status(201).json({
-            score : exist
+            score: exist
         })
     }
 });

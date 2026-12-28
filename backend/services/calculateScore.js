@@ -1,7 +1,7 @@
-export function calculateScore(score,ball){
+export function calculateScore(score,currentBall){
     score.balls++;
-    if(ball !=="W")
-        score.runs += ball; 
+    if(currentBall !=="W")
+        score.runs += currentBall; 
     else score.wickets++;
 
     return score;
