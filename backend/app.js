@@ -4,8 +4,9 @@ import { randomUUID } from "node:crypto";
 import { calculateScore } from './services/calculateScore.js';
 import { validateTeam } from './middleware/validateTeam.js';
 import { validateUpdate } from './middleware/validateUpdate.js';
-import { reset } from 'supertest/lib/cookies.js';
 import { undo } from './services/undoBall.js';
+import { reset } from './services/resetMatch.js';
+import { match } from 'node:assert';
 
 
 export const app = express();
@@ -52,30 +53,13 @@ function update(id, update) {
 
 function deleteMatch(id) {
 
+    function deleteMatch(id) {
+    const index = matches.findIndex(obj => obj.id === id);
 
-    let index = -1;
-    let exist;
-
-    for (const [i, obj] of matches.entries()) {
-        if (obj.id === id) {
-            index = i;
-            exist = obj;
-            break;
-        }
-    }
-
-
-    if (exist) {
-        // if (exist.balls > 0) {
-        matches.splice(index,1);
-        return exist;
-        // } else {
-        // return 409;
-        // }
-    }
-    else {
+    if (index === -1)
         return 404;
-    }
+
+    return matches.splice(index, 1)[0];
 }
 
 app.post("/api/create", validateTeam, (req, res) => {
@@ -144,7 +128,7 @@ app.post("/api/undo/:id", (req, res) => {
 
 
 app.post("/api/reset/:id", (req, res) => {
-    let exist = reset(req.params.id)
+    let exist = reset(req.params.id, matches)
 
     if (exist == 404)
         return res.status(404).json({ message: "match does'nt exist" });

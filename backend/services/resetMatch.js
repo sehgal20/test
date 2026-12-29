@@ -1,4 +1,4 @@
-export function reset(id) {
+export function reset(id, matches) {
     let exist = matches.find(obj => obj.id === id);
     if (exist) {
         if (exist.balls > 0) {
