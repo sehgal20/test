@@ -2,10 +2,21 @@ import { createMatch } from './services/createMatch.js';
 import express from 'express';
 import { randomUUID } from "node:crypto";
 import { calculateScore } from './services/calculateScore.js';
+import { validateTeam } from './middleware/validateTeam.js';
 
 
 export const app = express();
 app.use(express.json());
+
+function logger(req, res, next) {
+    console.log(req.method, req.url);
+    res.json({ message: "Hello Sahil" });
+    next(); 
+
+}
+
+app.use(logger);
+
 const matches = [];
 
 
@@ -31,7 +42,7 @@ function update(id, update) {
     return exist;
 }
 
-app.post("/api/create", (req, res) => {
+app.post("/api/create", validateTeam, (req, res) => {
     if (!req.body || Object.keys(req.body).length === 0)
         res.status(400).json({
             message: "Empty Request"
