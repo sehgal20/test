@@ -3,6 +3,7 @@ import express from 'express';
 import { randomUUID } from "node:crypto";
 import { calculateScore } from './services/calculateScore.js';
 import { validateTeam } from './middleware/validateTeam.js';
+import { validateUpdate } from './middleware/validateUpdate.js';
 
 
 export const app = express();
@@ -75,7 +76,7 @@ app.get("/api/matches", (req, res) => {
 })
 
 
-app.post("/api/update/:id", (req, res) => {
+app.post("/api/update/:id", validateUpdate, (req, res) => {
     if (!req.body || Object.keys(req.body).length === 0)
         res.status(400).json({
             message: "Empty Request"
