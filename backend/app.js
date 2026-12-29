@@ -6,7 +6,6 @@ import { validateTeam } from './middleware/validateTeam.js';
 import { validateUpdate } from './middleware/validateUpdate.js';
 import { undo } from './services/undoBall.js';
 import { reset } from './services/resetMatch.js';
-import { match } from 'node:assert';
 
 
 export const app = express();
@@ -51,9 +50,9 @@ function update(id, update) {
     }
 }
 
-function deleteMatch(id) {
 
-    function deleteMatch(id) {
+
+function deleteMatch(id) {
     const index = matches.findIndex(obj => obj.id === id);
 
     if (index === -1)
@@ -141,7 +140,7 @@ app.post("/api/reset/:id", (req, res) => {
     })
 });
 
-app.delete("/api/match/:id", (req, res) => {
+app.delete("/api/matches/:id", (req, res) => {
     let exist = deleteMatch(req.params.id)
 
     if (exist == 404)
