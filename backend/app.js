@@ -11,9 +11,8 @@ app.use(express.json());
 
 function logger(req, res, next) {
     console.log(req.method, req.url);
-    res.json({ message: "Hello Sahil" });
-    next(); 
-
+    // res.json({ message: "Hello Sahil" });
+    next();
 }
 
 app.use(logger);
@@ -33,60 +32,83 @@ function score(id) {
 
 function update(id, update) {
     let exist = matches.find(obj => obj.id === id);
-    if (exist && exist.balls < 6) {
-        exist = calculateScore(exist, update);
-        // exist.balls++;
-        // if(req.body.update === 'W')
-        //     exist.wickets++;
-        // else exist.runs += update;
+    if (exist) {
+        if (exist.balls < 6) {
+            exist = calculateScore(exist, update);
+            // exist.balls++;
+            // if(req.body.update === 'W')
+            //     exist.wickets++;
+            // else exist.runs += update;
+            return exist;
+        } else {
+            return 409;
+        }
+    } else {
+        return 404;
     }
-    return exist;
+}
+
+function undo(id) {
+    let exist = matches.find(obj => obj.id === id);
+    if (exist) {
+        if (exist.balls > 0) {
+            const current = exist.over.at(-1)
+            exist.balls--;
+
+            if (current === "W")
+                exist.wickets--;
+            else exist.runs -= current;
+
+            return exist;
+        } else {
+            return 409;
+        }
+    } else {
+        return 404;
+    }
 }
 
 app.post("/api/create", validateTeam, (req, res) => {
-    if (!req.body || Object.keys(req.body).length === 0)
-        res.status(400).json({
-            message: "Empty Request"
-        })
-    else {
-        let match = create(req.body.team);
-        res.status(201).json({
-            match: match
-        })
-    }
+
+    let match = create(req.body.team);
+    res.status(201).json({
+        match: match
+    })
+
 });
 
 app.get("/api/score/:id", (req, res) => {
     let sc = score(req.params.id);
     if (sc)
-        res.status(201).json({
+        res.status(200).json({
             score: sc
         })
     else {
-        res.status(400).json({
+        res.status(404).json({
             message: "Match not exist"
         })
     }
 })
 
 app.get("/api/matches", (req, res) => {
-    res.status(201).json({
+    res.status(200).json({
         matches: matches
     })
 })
 
 
 app.post("/api/update/:id", validateUpdate, (req, res) => {
-    if (!req.body || Object.keys(req.body).length === 0)
-        res.status(400).json({
-            message: "Empty Request"
-        })
-    else {
-        let exist = update(req.params.id, req.body.update)
-        res.status(201).json({
-            score: exist
-        })
-    }
+    let exist = update(req.params.id, req.body.update)
+
+    if (exist == 404)
+        return res.status(404).json({ message: "match does'nt exist" });
+
+    if (exist == 409)
+        return res.status(409).json({ message: "over already completed" });
+
+    return res.status(200).json({
+        score: exist
+    })
 });
 
 // app.get("/api/score",(req,res)=>{
@@ -94,3 +116,18 @@ app.post("/api/update/:id", validateUpdate, (req, res) => {
 // })
 
 // console.log(startMatch("India"));
+
+
+app.post("/api/undo/:id", (req, res) => {
+    let exist = undo(req.params.id)
+
+    if (exist == 404)
+        return res.status(404).json({ message: "match does'nt exist" });
+
+    if (exist == 409)
+        return res.status(409).json({ message: "over is empty" });
+
+    return res.status(200).json({
+        score: exist
+    })
+});

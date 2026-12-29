@@ -8,7 +8,8 @@ export function createMatch(matchName,id) {
         team: matchName,
         runs: 0,
         wickets: 0,
-        balls: 0
+        balls: 0,
+        over : []
     };
 
     // const timer = setInterval(() => {
