@@ -52,7 +52,7 @@ function undo(id) {
     let exist = matches.find(obj => obj.id === id);
     if (exist) {
         if (exist.balls > 0) {
-            const current = exist.over.at(-1)
+            const current = exist.over.pop();
             exist.balls--;
 
             if (current === "W")
@@ -64,6 +64,50 @@ function undo(id) {
             return 409;
         }
     } else {
+        return 404;
+    }
+}
+
+function reset(id) {
+    let exist = matches.find(obj => obj.id === id);
+    if (exist) {
+        if (exist.balls > 0) {
+            exist.over.length = 0;
+            exist.balls = 0;
+            exist.wickets = 0;
+            exist.runs = 0;
+            return exist;
+        } else {
+            return 409;
+        }
+    } else {
+        return 404;
+    }
+}
+
+function deleteMatch(id) {
+
+
+    let index = -1;
+    let exist;
+
+    for (const [i, obj] of matches.entries()) {
+        if (obj.id === id) {
+            index = i;
+            exist = obj;
+            break;
+        }
+    }
+
+
+    if (exist) {
+        // if (exist.balls > 0) {
+        matches.splice(index,1);
+        // } else {
+        // return 409;
+        // }
+    }
+    else {
         return 404;
     }
 }
@@ -119,13 +163,42 @@ app.post("/api/update/:id", validateUpdate, (req, res) => {
 
 
 app.post("/api/undo/:id", (req, res) => {
-    let exist = undo(req.params.id)
+    let exist = deleteMatch(req.params.id)
+
+    if (exist == 404)
+        return res.status(404).json({ message: "match does'nt exist" });
+
+    // if (exist == 409)
+    //     return res.status(409).json({ message: "over is empty" });
+
+    return res.status(200).json({
+        score: exist
+    })
+});
+
+
+app.get("/api/reset/:id", (req, res) => {
+    let exist = reset(req.params.id)
 
     if (exist == 404)
         return res.status(404).json({ message: "match does'nt exist" });
 
     if (exist == 409)
-        return res.status(409).json({ message: "over is empty" });
+        return res.status(409).json({ message: "already empty" });
+
+    return res.status(200).json({
+        score: exist
+    })
+});
+
+app.delete("/api/match/:id", (req, res) => {
+    let exist = reset(req.params.id)
+
+    if (exist == 404)
+        return res.status(404).json({ message: "match does'nt exist" });
+
+    // if (exist == 409)
+    //     return res.status(409).json({ message: "already empty" });
 
     return res.status(200).json({
         score: exist
