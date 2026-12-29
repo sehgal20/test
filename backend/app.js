@@ -163,13 +163,13 @@ app.post("/api/update/:id", validateUpdate, (req, res) => {
 
 
 app.post("/api/undo/:id", (req, res) => {
-    let exist = deleteMatch(req.params.id)
+    let exist = undo(req.params.id)
 
     if (exist == 404)
         return res.status(404).json({ message: "match does'nt exist" });
 
-    // if (exist == 409)
-    //     return res.status(409).json({ message: "over is empty" });
+    if (exist == 409)
+        return res.status(409).json({ message: "over is empty" });
 
     return res.status(200).json({
         score: exist
@@ -192,7 +192,7 @@ app.get("/api/reset/:id", (req, res) => {
 });
 
 app.delete("/api/match/:id", (req, res) => {
-    let exist = reset(req.params.id)
+    let exist = deleteMatch(req.params.id)
 
     if (exist == 404)
         return res.status(404).json({ message: "match does'nt exist" });
