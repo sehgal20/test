@@ -4,6 +4,8 @@ import { randomUUID } from "node:crypto";
 import { calculateScore } from './services/calculateScore.js';
 import { validateTeam } from './middleware/validateTeam.js';
 import { validateUpdate } from './middleware/validateUpdate.js';
+import { reset } from 'supertest/lib/cookies.js';
+import { undo } from './services/undoBall.js';
 
 
 export const app = express();
@@ -48,43 +50,6 @@ function update(id, update) {
     }
 }
 
-function undo(id) {
-    let exist = matches.find(obj => obj.id === id);
-    if (exist) {
-        if (exist.balls > 0) {
-            const current = exist.over.pop();
-            exist.balls--;
-
-            if (current === "W")
-                exist.wickets--;
-            else exist.runs -= current;
-
-            return exist;
-        } else {
-            return 409;
-        }
-    } else {
-        return 404;
-    }
-}
-
-function reset(id) {
-    let exist = matches.find(obj => obj.id === id);
-    if (exist) {
-        if (exist.balls > 0) {
-            exist.over.length = 0;
-            exist.balls = 0;
-            exist.wickets = 0;
-            exist.runs = 0;
-            return exist;
-        } else {
-            return 409;
-        }
-    } else {
-        return 404;
-    }
-}
-
 function deleteMatch(id) {
 
 
@@ -103,6 +68,7 @@ function deleteMatch(id) {
     if (exist) {
         // if (exist.balls > 0) {
         matches.splice(index,1);
+        return exist;
         // } else {
         // return 409;
         // }
@@ -163,7 +129,7 @@ app.post("/api/update/:id", validateUpdate, (req, res) => {
 
 
 app.post("/api/undo/:id", (req, res) => {
-    let exist = undo(req.params.id)
+    let exist = undo(req.params.id, matches)
 
     if (exist == 404)
         return res.status(404).json({ message: "match does'nt exist" });
@@ -177,7 +143,7 @@ app.post("/api/undo/:id", (req, res) => {
 });
 
 
-app.get("/api/reset/:id", (req, res) => {
+app.post("/api/reset/:id", (req, res) => {
     let exist = reset(req.params.id)
 
     if (exist == 404)
