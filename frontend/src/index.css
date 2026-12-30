@@ -1,7 +1,5 @@
 @import "tailwindcss";
 
-@custom-variant wide (@media (width >= 48rem) and (aspect-ratio >= 6/5));
-
 @font-face {
     font-family: Anton;
     src: url("./assets/anton-latin.woff2") format("woff2");
@@ -19,26 +17,22 @@
 @layer base {
     body {
         @apply bg-paper text-ink antialiased;
-        background-image: url("./assets/paper.svg");
+        background-image: url("/src/assets/paper.svg");
     }
 }
 
 /* Blend the ink at the edge of the illustration into the paper. */
 .cricket-art {
-    mask-image: linear-gradient(to bottom, transparent, black 12%);
+    @apply h-[clamp(10rem,55vw,16rem)] w-full object-cover object-top;
+    mask-image: linear-gradient(to bottom, transparent, black 18%);
 
-    @variant wide {
-        @apply absolute right-0 bottom-0 h-full max-h-[62vw] w-[clamp(55%,100svh,59%)];
+    @variant md {
+        @apply absolute top-0 right-0 -z-1 h-full w-[53%];
         mask-image: linear-gradient(to right, transparent, black 12%);
-
-        @media (aspect-ratio > 9/5) {
-            @apply object-cover object-top;
-        }
-
-        @media (aspect-ratio < 3/2) {
-            mask-image: linear-gradient(to right, transparent, black 12%),
-                        linear-gradient(to bottom, transparent, black 12%);
-            mask-composite: intersect;
-        }
     }
+}
+
+/* Six printed ball markers sit behind the deliveries in each over. */
+.over-strip {
+    background: url("/src/assets/ball-marker.svg") repeat-x left center / calc(100% / 6) 100%;
 }

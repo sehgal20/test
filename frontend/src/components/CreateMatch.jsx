@@ -1,5 +1,6 @@
 import { useState } from "react";
 import axios from "axios";
+import { create } from "../services/matchService";
 
 
 function CreateMatch() {
@@ -8,13 +9,8 @@ function CreateMatch() {
     const [name, setName] = useState("");
     const [match, setMatch] = useState(null)
 
-    async function handleName() {
-        const response = await axios.post(`${BASE_URL}/create`, {
-            team: name
-        });
-
-        setMatch(response.data.match);
-
+    function handleName() {
+        create(name,setMatch);
     }
 
     return (
