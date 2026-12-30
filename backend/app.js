@@ -99,6 +99,9 @@ app.post("/api/update/:id", validateUpdate, (req, res) => {
     if (exist == 409)
         return res.status(409).json({ message: "over already completed" });
 
+    const io = req.app.get("io");
+    io.to(req.params.id).emit("score-updated", exist);
+
     return res.status(200).json({
         score: exist
     })

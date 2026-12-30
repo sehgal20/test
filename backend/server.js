@@ -6,10 +6,24 @@ const server = createServer(app);
 
 const io = new Server(server);
 
-io.on("connection",(socket)=>{
+app.set("io", io);
+
+io.on("connection", (socket) => {
     console.log("Connected", socket.id);
 
-    socket.on("disconnect",()=>{
+    socket.emit("welcome", {
+        message: "Welcome to Gully Cricket"
+    });
+
+    socket.on("join-match", (matchId) => {
+        socket.join(matchId);
+        io.to(matchId).emit("spectator-joined", socket.id);
+        console.log(`${socket.id} joined ${matchId}`);
+        socket.emit("joined", matchId);
+    })
+
+
+    socket.on("disconnect", () => {
         console.log("disconnected", socket.id);
     });
 });
