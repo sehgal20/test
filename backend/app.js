@@ -6,10 +6,29 @@ import { validateTeam } from './middleware/validateTeam.js';
 import { validateUpdate } from './middleware/validateUpdate.js';
 import { undo } from './services/undoBall.js';
 import { reset } from './services/resetMatch.js';
+import cors from "cors";
+import Match from "./models/Match.js";
 
+app.use(cors({
+    origin: "http://localhost:5173"
+}));
 
 export const app = express();
 app.use(express.json());
+
+async function saveMatch(match) {
+    await Match.updateOne(
+        { id: match.id },
+        {
+            $set: {
+                runs: match.runs,
+                wickets: match.wickets,
+                balls: match.balls,
+                over: match.over
+            }
+        }
+    );
+}
 
 
 function broadcast(matchId, event, data) {
@@ -68,16 +87,18 @@ function deleteMatch(id) {
     return matches.splice(index, 1)[0];
 }
 
-app.post("/api/create", validateTeam, (req, res) => {
+app.post("/api/create", validateTeam, async (req, res) => {
 
-    let match = create(req.body.team);
-    res.status(201).json({
-        match: match
-    })
+    const match = createMatch(req.body.team, randomUUID());
 
+    await Match.create(match);
+
+    matches.push(match);
+
+    res.status(201).json({ match });
 });
 
-app.get("/api/score/:id", (req, res) => {
+app.get("/api/score/:id", async (req, res) => {
     let sc = score(req.params.id);
     if (sc) {
         res.status(200).json({
@@ -91,14 +112,14 @@ app.get("/api/score/:id", (req, res) => {
     }
 })
 
-app.get("/api/matches", (req, res) => {
+app.get("/api/matches", async (req, res) => {
     res.status(200).json({
         matches: matches
     })
 })
 
 
-app.post("/api/update/:id", validateUpdate, (req, res) => {
+app.post("/api/update/:id", validateUpdate, async (req, res) => {
     let exist = update(req.params.id, req.body.update)
 
     if (exist == 404)
@@ -106,6 +127,8 @@ app.post("/api/update/:id", validateUpdate, (req, res) => {
 
     if (exist == 409)
         return res.status(409).json({ message: "over already completed" });
+
+    await saveMatch(exist);
 
     broadcast(req.params.id, "score-updated", exist);
 
@@ -121,7 +144,7 @@ app.post("/api/update/:id", validateUpdate, (req, res) => {
 // console.log(startMatch("India"));
 
 
-app.post("/api/undo/:id", (req, res) => {
+app.post("/api/undo/:id", async (req, res) => {
     let exist = undo(req.params.id, matches)
 
     if (exist == 404)
@@ -129,6 +152,8 @@ app.post("/api/undo/:id", (req, res) => {
 
     if (exist == 409)
         return res.status(409).json({ message: "over is empty" });
+
+    await saveMatch(exist);
 
     broadcast(req.params.id, "score-undo", exist);
 
@@ -138,7 +163,7 @@ app.post("/api/undo/:id", (req, res) => {
 });
 
 
-app.post("/api/reset/:id", (req, res) => {
+app.post("/api/reset/:id", async (req, res) => {
     let exist = reset(req.params.id, matches)
 
     if (exist == 404)
@@ -147,6 +172,8 @@ app.post("/api/reset/:id", (req, res) => {
     if (exist == 409)
         return res.status(409).json({ message: "already empty" });
 
+    await saveMatch(exist);
+
     broadcast(req.params.id, "score-reset", exist);
 
     return res.status(200).json({
@@ -154,7 +181,7 @@ app.post("/api/reset/:id", (req, res) => {
     })
 });
 
-app.delete("/api/matches/:id", (req, res) => {
+app.delete("/api/matches/:id", async (req, res) => {
     let exist = deleteMatch(req.params.id)
 
     if (exist == 404)
@@ -162,6 +189,8 @@ app.delete("/api/matches/:id", (req, res) => {
 
     // if (exist == 409)
     //     return res.status(409).json({ message: "already empty" });
+
+    await Match.deleteOne({ id: req.params.id });
 
     broadcast(req.params.id, "score-delete", exist);
 

@@ -1,6 +1,8 @@
 import { createServer } from "node:http";
 import { app, matches } from "./app.js"
 import { Server } from "socket.io";
+import { connectDB } from "./config/db.js";
+import Match from "./models/Match.js";
 
 const server = createServer(app);
 
@@ -16,16 +18,14 @@ io.on("connection", (socket) => {
     });
 
     socket.on("join-match", (matchId) => {
-
-        io.to(matchId).emit("spectator-joined", socket.id);
-        console.log(`${socket.id} joined ${matchId}`);
         const matchScore = matches.find(obj => obj.id === matchId);
         if (matchScore) {
-            socket.emit("score", matchScore);
             socket.join(matchId);
+            console.log(`${socket.id} joined ${matchId}`);
+            socket.emit("joined", matchId);
+            io.to(matchId).emit("spectator-joined", socket.id);
+            socket.emit("score", matchScore);
         } else return socket.emit("match-error", "Match not found");
-
-        socket.emit("joined", matchId);
     })
 
 
@@ -33,6 +33,13 @@ io.on("connection", (socket) => {
         console.log("disconnected", socket.id);
     });
 });
+
+
+await connectDB();
+
+const savedMatches = await Match.find().lean();
+
+matches.push(...savedMatches);
 
 server.listen(5000, () => {
     console.log('Server started on 5000')
