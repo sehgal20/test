@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { app } from "./app.js"
+import { app, matches } from "./app.js"
 import { Server } from "socket.io";
 
 const server = createServer(app);
@@ -19,6 +19,9 @@ io.on("connection", (socket) => {
         socket.join(matchId);
         io.to(matchId).emit("spectator-joined", socket.id);
         console.log(`${socket.id} joined ${matchId}`);
+        const matchScore = matches.find(obj => obj.id === matchId);
+        if(matchScore)
+        socket.emit("score", matchScore)
         socket.emit("joined", matchId);
     })
 

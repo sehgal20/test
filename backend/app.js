@@ -10,6 +10,8 @@ import { reset } from './services/resetMatch.js';
 
 export const app = express();
 app.use(express.json());
+const io = app.get("io");
+
 
 function logger(req, res, next) {
     console.log(req.method, req.url);
@@ -19,7 +21,7 @@ function logger(req, res, next) {
 
 app.use(logger);
 
-const matches = [];
+export const matches = [];
 
 
 function create(name) {
@@ -72,10 +74,12 @@ app.post("/api/create", validateTeam, (req, res) => {
 
 app.get("/api/score/:id", (req, res) => {
     let sc = score(req.params.id);
-    if (sc)
+    if (sc) {
+        io.to(req.params.id).emit("score", sc);
         res.status(200).json({
             score: sc
         })
+    }
     else {
         res.status(404).json({
             message: "Match not exist"
@@ -99,7 +103,6 @@ app.post("/api/update/:id", validateUpdate, (req, res) => {
     if (exist == 409)
         return res.status(409).json({ message: "over already completed" });
 
-    const io = req.app.get("io");
     io.to(req.params.id).emit("score-updated", exist);
 
     return res.status(200).json({
@@ -123,6 +126,8 @@ app.post("/api/undo/:id", (req, res) => {
     if (exist == 409)
         return res.status(409).json({ message: "over is empty" });
 
+    io.to(req.params.id).emit("score-undo", exist);
+
     return res.status(200).json({
         score: exist
     })
@@ -138,6 +143,9 @@ app.post("/api/reset/:id", (req, res) => {
     if (exist == 409)
         return res.status(409).json({ message: "already empty" });
 
+    io.to(req.params.id).emit("score-reset", exist);
+
+
     return res.status(200).json({
         score: exist
     })
@@ -151,6 +159,8 @@ app.delete("/api/matches/:id", (req, res) => {
 
     // if (exist == 409)
     //     return res.status(409).json({ message: "already empty" });
+
+    io.to(req.params.id).emit("score-delete", exist);
 
     return res.status(200).json({
         score: exist
