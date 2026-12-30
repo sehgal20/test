@@ -1,4 +1,6 @@
 import { useState } from "react";
+import axios from "axios";
+
 
 function CreateMatch() {
 
@@ -10,9 +12,7 @@ function CreateMatch() {
             team: name
         });
 
-        return response.data.match;
     }
-
 
     return <div>
         <input type="text"
@@ -21,6 +21,7 @@ function CreateMatch() {
         <button
             onClick={handleName}
         >Create</button>
+        {response.data.match}
     </div>;
 
 }
