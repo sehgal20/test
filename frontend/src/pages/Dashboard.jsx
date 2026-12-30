@@ -11,6 +11,10 @@ function Dashboard() {
 
     const [matches, setMatches] = useState([]);
 
+    function addMatch(newMatch) {
+        setMatches(prev => [...prev, newMatch]);
+    }
+
     useEffect(() => {
         async function loadMatches() {
             const data = await getMatches();
@@ -50,7 +54,7 @@ function Dashboard() {
                         <p className="my-5 leading-relaxed font-medium text-balance text-ink/80 lg:text-lg">
                             Enter your team name to start a new match.
                         </p>
-                        <CreateMatch />
+                        <CreateMatch onCreated={addMatch} />
                     </div>
                     <img src={cricketArt} alt="" className="cricket-art" />
                 </section>

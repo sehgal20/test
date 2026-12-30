@@ -7,9 +7,9 @@ export async function getMatches() {
     return response.data.matches;
 }
 
-export async function create(name, setMatch) {
+export async function create(name) {
     const response = await axios.post(`${BASE_URL}/create`, {
         team: name
     });
-    setMatch(response.data.match);
+    return response.data.match;
 }

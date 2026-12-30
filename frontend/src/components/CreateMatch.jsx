@@ -3,14 +3,15 @@ import axios from "axios";
 import { create } from "../services/matchService";
 
 
-function CreateMatch() {
+function CreateMatch({onCreated}) {
 
     const BASE_URL = "http://localhost:5000/api";
     const [name, setName] = useState("");
-    const [match, setMatch] = useState(null)
 
-    function handleName() {
-        create(name,setMatch);
+    async function handleName() {
+        const data = await create(name);
+        onCreated(data);
+        setName("");
     }
 
     return (
@@ -52,16 +53,6 @@ function CreateMatch() {
                     <path d="M3 12h18m-7-7 7 7-7 7" />
                 </svg>
             </button>
-            {match && (
-                <div className="mt-8 rounded-xl bg-ink p-5 text-paper">
-                    <h2 className="font-display text-2xl tracking-wide wrap-anywhere uppercase">{match.team}</h2>
-                    <div className="mt-4 grid grid-cols-3 divide-x divide-white/20 border-t border-white/20 pt-4 text-center text-sm">
-                        <p>Runs <strong className="block text-2xl text-flame">{match.runs}</strong></p>
-                        <p>Wickets <strong className="block text-2xl">{match.wickets}</strong></p>
-                        <p>Balls <strong className="block text-2xl">{match.balls}</strong></p>
-                    </div>
-                </div>
-            )}
         </div>
     );
 
