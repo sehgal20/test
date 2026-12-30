@@ -1,1 +1,44 @@
 @import "tailwindcss";
+
+@custom-variant wide (@media (width >= 48rem) and (aspect-ratio >= 6/5));
+
+@font-face {
+    font-family: Anton;
+    src: url("./assets/anton-latin.woff2") format("woff2");
+    font-display: swap;
+}
+
+@theme {
+    --color-ink: #122034;
+    --color-flame: #ff601e;
+    --color-orange: #ed4b0b;
+    --color-paper: #fff3df;
+    --font-display: Anton, Impact, sans-serif;
+}
+
+@layer base {
+    body {
+        @apply bg-paper text-ink antialiased;
+        background-image: url("./assets/paper.svg");
+    }
+}
+
+/* Blend the ink at the edge of the illustration into the paper. */
+.cricket-art {
+    mask-image: linear-gradient(to bottom, transparent, black 12%);
+
+    @variant wide {
+        @apply absolute right-0 bottom-0 h-full max-h-[62vw] w-[clamp(55%,100svh,59%)];
+        mask-image: linear-gradient(to right, transparent, black 12%);
+
+        @media (aspect-ratio > 9/5) {
+            @apply object-cover object-top;
+        }
+
+        @media (aspect-ratio < 3/2) {
+            mask-image: linear-gradient(to right, transparent, black 12%),
+                        linear-gradient(to bottom, transparent, black 12%);
+            mask-composite: intersect;
+        }
+    }
+}
