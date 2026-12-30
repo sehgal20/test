@@ -16,12 +16,15 @@ io.on("connection", (socket) => {
     });
 
     socket.on("join-match", (matchId) => {
-        socket.join(matchId);
+
         io.to(matchId).emit("spectator-joined", socket.id);
         console.log(`${socket.id} joined ${matchId}`);
         const matchScore = matches.find(obj => obj.id === matchId);
-        if(matchScore)
-        socket.emit("score", matchScore)
+        if (matchScore) {
+            socket.emit("score", matchScore);
+            socket.join(matchId);
+        } else return socket.emit("match-error", "Match not found");
+
         socket.emit("joined", matchId);
     })
 

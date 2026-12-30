@@ -1,15 +1,14 @@
 import { io } from "socket.io-client";
 
+const matchId = process.argv[2];
+
+if (!matchId) {
+    console.log("Enter match ID");
+    process.exit(1);
+} 
+
 const socket = io("http://localhost:5000");
 
-let matchId;
-
-if (process.argv[2]) {
-    matchId = process.argv[2];
-}
-else {
-    console.log("enter match id");
-}
 
 socket.on("connect", () => {
     console.log("connected", socket.id);
@@ -47,6 +46,10 @@ socket.on("score-delete", (score) => {
 
 socket.on("score", (score) => {
     console.log("score:", score);
+});
+
+socket.on("match-error", (error) => {
+    console.log(error);
 });
 
 socket.on("disconnect", () => {
