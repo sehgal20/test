@@ -9,11 +9,14 @@ import { reset } from './services/resetMatch.js';
 import cors from "cors";
 import Match from "./models/Match.js";
 
+
+export const app = express();
+
 app.use(cors({
     origin: "http://localhost:5173"
 }));
 
-export const app = express();
+
 app.use(express.json());
 
 async function saveMatch(match) {
