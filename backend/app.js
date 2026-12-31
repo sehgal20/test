@@ -51,14 +51,14 @@ app.use(logger);
 export const matches = [];
 
 
-function create(name) {
-    let match = createMatch(name, randomUUID());
-    matches.push(match);
-    return match;
-}
+// function create(name) {
+//     let match = createMatch(name, randomUUID());
+//     matches.push(match);
+//     return match;
+// }
 
 function score(id) {
-    return Match.findOne({id});
+    return Match.findOne({ id }).lean();
 }
 
 function update(id, update) {
@@ -102,7 +102,7 @@ app.post("/api/create", validateTeam, async (req, res) => {
 });
 
 app.get("/api/score/:id", async (req, res) => {
-    let sc = score(req.params.id);
+    let sc = await score(req.params.id);
     if (sc) {
         res.status(200).json({
             score: sc
