@@ -58,7 +58,7 @@ function create(name) {
 }
 
 function score(id) {
-    return matches.find(obj => obj.id === id);
+    return Match.findOne({id});
 }
 
 function update(id, update) {
@@ -115,12 +115,14 @@ app.get("/api/score/:id", async (req, res) => {
     }
 })
 
-app.get("/api/matches", async (req, res) => {
-    res.status(200).json({
-        matches: matches
-    })
-})
 
+app.get("/api/matches", async (req, res) => {
+
+    const matches = await Match.find().lean();
+
+    return res.status(200).json({ matches });
+
+});
 
 app.post("/api/update/:id", validateUpdate, async (req, res) => {
     let exist = update(req.params.id, req.body.update)
