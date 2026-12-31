@@ -92,11 +92,9 @@ function deleteMatch(id) {
 
 app.post("/api/create", validateTeam, async (req, res) => {
 
-    const match = createMatch(req.body.team, randomUUID());
+    const match = await createMatch(req.body.team, randomUUID());
 
-    await Match.create(match);
-
-    matches.push(match);
+    matches.push(match.toObject());
 
     res.status(201).json({ match });
 });
