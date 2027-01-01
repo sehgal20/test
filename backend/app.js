@@ -89,7 +89,18 @@ app.post("/api/update/:id", validateUpdate, async (req, res) => {
 app.post("/api/undo/:id", async (req, res) => {
     const id = req.params.id;
     const undoMatch = await undo(id);
-    res.status(200).json({score : undoMatch})
+    if (undoMatch === 404)
+        return res.status(404).json({
+            message: "Match not found"
+        });
+
+    if (undoMatch === 409)
+        return res.status(409).json({
+            message: "Over is empty or match has changed"
+        });
+
+    broadcast(id, "score-undo", undoMatch);
+    res.status(200).json({ score: undoMatch })
 });
 
 
