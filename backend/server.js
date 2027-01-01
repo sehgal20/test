@@ -3,8 +3,6 @@ import { app } from "./app.js"
 import { Server } from "socket.io";
 import { connectDB } from "./config/db.js";
 import Match from "./models/Match.js";
-import cors from 'cors';
-
 
 const server = createServer(app);
 

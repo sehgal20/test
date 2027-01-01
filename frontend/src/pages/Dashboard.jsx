@@ -1,6 +1,6 @@
 import CreateMatch from "../components/CreateMatch";
 import Header from "../components/Header";
-import SearchBar from "./SearchBar";
+import SearchBar from "../components/SearchBar";
 import cricketArt from "../assets/gully-cricket.jpg";
 import { useState, useEffect } from "react";
 import { getMatches } from "../services/matchService";
@@ -30,7 +30,7 @@ function Dashboard() {
             <header className="relative z-10 flex items-center justify-between gap-4 bg-ink px-5 py-4
                 max-[24rem]:gap-2 max-[24rem]:px-3 sm:px-[6%]">
                 <Header />
-                <SearchBar />
+                <SearchBar matches={matches} />
             </header>
 
             <main className="flex flex-1 flex-col">
