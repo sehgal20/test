@@ -1,19 +1,42 @@
-export function undo(id, matches) {
-    let exist = matches.find(obj => obj.id === id);
-    if (exist) {
-        if (exist.balls > 0) {
-            const current = exist.over.pop();
-            exist.balls--;
+import Match from "../models/Match.js";
 
-            if (current === "W")
-                exist.wickets--;
-            else exist.runs -= current;
+export async function undo(id) {
 
-            return exist;
-        } else {
-            return 409;
-        }
+    const match = await Match.findOne({ id },).lean();
+    if (!match) return 404;
+    if (match.over.length === 0) return 409;
+    const currentBall = match.over.at(-1);
+    let updatedMatch;
+
+    if (currentBall === "W") {
+        updatedMatch = await Match.findOneAndUpdate(
+            { id, over: match.over },
+
+            {
+                $inc: {
+                    balls: -1,
+                    wickets: -1
+                },
+                $pop: { over: 1 }
+            },
+            { returnDocument: "after" }
+        ).lean()
+
     } else {
-        return 404;
+        updatedMatch = await Match.findOneAndUpdate(
+            { id, over: match.over },
+            {
+                $inc: {
+                    balls: -1,
+                    runs: -(currentBall)
+                },
+                $pop: { over: 1 }
+            },
+            { returnDocument: "after" }
+        ).lean()
     }
+
+    if (!updatedMatch) return 409;
+    return updatedMatch;
+
 }

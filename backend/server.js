@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { app, matches } from "./app.js"
+import { app } from "./app.js"
 import { Server } from "socket.io";
 import { connectDB } from "./config/db.js";
 import Match from "./models/Match.js";

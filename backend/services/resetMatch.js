@@ -1,16 +1,17 @@
-export function reset(id, matches) {
-    let exist = matches.find(obj => obj.id === id);
-    if (exist) {
-        if (exist.balls > 0) {
-            exist.over.length = 0;
-            exist.balls = 0;
-            exist.wickets = 0;
-            exist.runs = 0;
-            return exist;
-        } else {
-            return 409;
-        }
-    } else {
-        return 404;
-    }
+import Match from "../models/Match.js";
+
+export function reset(id) {
+
+    return Match.findOneAndUpdate(
+        { id , balls: { $gt: 0 }},
+        {
+            $set: {
+                runs: 0,
+                wickets: 0,
+                balls: 0,
+                over: []
+            }
+        },
+        { returnDocument : "after"}
+    ).lean()
 }
