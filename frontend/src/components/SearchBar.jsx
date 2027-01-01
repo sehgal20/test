@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 
 function SearchBar({ matches }) {
 
@@ -36,22 +37,24 @@ function SearchBar({ matches }) {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
             />
-            <p className="absolute top-full mt-2 w-full truncate rounded-lg bg-white px-4 py-3 text-sm shadow-lg empty:hidden">
-                {search}
-            </p>
 
             {query.length > 0 && (
                 <ul className="absolute top-full z-20 mt-2 w-full overflow-hidden rounded-xl border border-slate-200 bg-white text-sm text-ink shadow-lg">
                     {filteredMatches.length > 0 ? (
-                        filteredMatches.map((match, index) => (
-                            <li
-                                key={match.id}
-                                className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5 last:border-b-0 hover:bg-slate-100"
-                            >
-                                <span className="font-medium">{match.team}</span>
-                                <span className="text-xs text-slate-500">
-                                    {match.runs}/{match.wickets}
-                                </span>
+                        filteredMatches.map((match) => (
+                            <li key={match.id}>
+                                <Link
+                                    to={`/match/${match.id}`}
+                                    className="flex items-center justify-between
+                   border-b border-slate-100 px-4 py-2.5
+                   hover:bg-slate-100"
+                                >
+                                    <span>{match.team}</span>
+
+                                    <span>
+                                        {match.runs}/{match.wickets}
+                                    </span>
+                                </Link>
                             </li>
                         ))
                     ) : (
