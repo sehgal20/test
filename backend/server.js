@@ -37,10 +37,6 @@ io.on("connection", (socket) => {
 
 await connectDB();
 
-const savedMatches = await Match.find().lean();
-
-matches.push(...savedMatches);
-
 server.listen(5000, () => {
     console.log('Server started on 5000')
 })

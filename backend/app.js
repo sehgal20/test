@@ -39,10 +39,8 @@ function score(id) {
 app.post("/api/create", validateTeam, async (req, res) => {
 
     const match = await createMatch(req.body.team, randomUUID());
-
-    matches.push(match.toObject());
-
     res.status(201).json({ match });
+
 });
 
 app.get("/api/score/:id", async (req, res) => {
@@ -90,7 +88,8 @@ app.post("/api/update/:id", validateUpdate, async (req, res) => {
 
 app.post("/api/undo/:id", async (req, res) => {
     const id = req.params.id;
-    undo(id);
+    const undoMatch = await undo(id);
+    res.status(200).json({score : undoMatch})
 });
 
 
@@ -111,8 +110,9 @@ app.post("/api/reset/:id", async (req, res) => {
 });
 
 app.delete("/api/matches/:id", async (req, res) => {
+    const id = req.params.id;
+    const deletedMatch = await delteMatch(id);
 
-    const deletedMatch = delteMatch(req.params.id);
     if (!deletedMatch)
         return res.status(404).json({ message: "match does'nt exists" })
 
